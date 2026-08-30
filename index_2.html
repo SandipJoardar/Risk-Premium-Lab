@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>Risk Premium Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg: #f1f3fa;
+    --bg-2: #e9ecf8;
+    --surface: #ffffff;
+    --surface-2: #eef1f9;
+    --surface-3: #e3e7f4;
+    --border: #dbe0ee;
+    --border-strong: #c2c9e4;
+    --ink: #12162a;
+    --ink-2: #4c5170;
+    --ink-muted: #7d84a3;
+    --accent: #3730c9;
+    --accent-2: #4e46e5;
+    --accent-soft: #e7e5fb;
+    --good: #0ca30c;
+    --good-soft: #e2f7e2;
+    --critical: #d03b3b;
+    --critical-soft: #fbe8e7;
+    --neutral-attitude: #4c5170;
+    --neutral-soft: #eceef7;
+    --ev: #2a78d6;
+    --ev-soft: #e4eefb;
+    --ce: #1baf7a;
+    --ce-soft: #e1f7ef;
+    --premium: #4a3aa7;
+    --premium-soft: #ece8fb;
+    --chart-surface: #fcfbf9;
+    --chart-grid: #e4e2da;
+    --chart-axis: #b7bcd6;
+    --danger-text: #a3241c;
+    --danger-bg: #fbe8e6;
+    --danger-border: #f0c3bf;
+    --shadow: 0 20px 45px -20px rgba(30, 34, 70, 0.28);
+    --shadow-sm: 0 8px 20px -12px rgba(30, 34, 70, 0.25);
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 9px;
+    --transition: 160ms ease;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      color-scheme: dark;
+      --bg: #0c0e1a;
+      --bg-2: #10132200;
+      --surface: #151830;
+      --surface-2: #1b1f3a;
+      --surface-3: #232847;
+      --border: #2b3157;
+      --border-strong: #3a4278;
+      --ink: #f2f3fb;
+      --ink-2: #c6cae6;
+      --ink-muted: #8b91ba;
+      --accent: #8b83f3;
+      --accent-2: #a39bff;
+      --accent-soft: #262a53;
+      --good: #2ecb5f;
+      --good-soft: #133423;
+      --critical: #ef6b64;
+      --critical-soft: #3a1d1c;
+      --neutral-attitude: #c6cae6;
+      --neutral-soft: #232847;
+      --ev: #4f95ea;
+      --ev-soft: #182642;
+      --ce: #2fc191;
+      --ce-soft: #12332a;
+      --premium: #9a90f0;
+      --premium-soft: #241f4a;
+      --chart-surface: #191c33;
+      --chart-grid: #2b3157;
+      --chart-axis: #454d7d;
+      --danger-text: #ff9a90;
+      --danger-bg: #3a1a18;
+      --danger-border: #5c2622;
+      --shadow: 0 24px 50px -20px rgba(0,0,0,0.55);
+      --shadow-sm: 0 10px 22px -12px rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --bg: #0c0e1a;
+    --surface: #151830;
+    --surface-2: #1b1f3a;
+    --surface-3: #232847;
+    --border: #2b3157;
+    --border-strong: #3a4278;
+    --ink: #f2f3fb;
+    --ink-2: #c6cae6;
+    --ink-muted: #8b91ba;
+    --accent: #8b83f3;
+    --accent-2: #a39bff;
+    --accent-soft: #262a53;
+    --good: #2ecb5f;
+    --good-soft: #133423;
+    --critical: #ef6b64;
+    --critical-soft: #3a1d1c;
+    --neutral-attitude: #c6cae6;
+    --neutral-soft: #232847;
+    --ev: #4f95ea;
+    --ev-soft: #182642;
+    --ce: #2fc191;
+    --ce-soft: #12332a;
+    --premium: #9a90f0;
+    --premium-soft: #241f4a;
+    --chart-surface: #191c33;
+    --chart-grid: #2b3157;
+    --chart-axis: #454d7d;
+    --danger-text: #ff9a90;
+    --danger-bg: #3a1a18;
+    --danger-border: #5c2622;
+    --shadow: 0 24px 50px -20px rgba(0,0,0,0.55);
+    --shadow-sm: 0 10px 22px -12px rgba(0,0,0,0.5);
+  }
+  @media (prefers-reduced-motion: reduce){
+    :root{ --transition: 0ms; }
+    *{ scroll-behavior: auto !important; }
+  }
+
+  *{ box-sizing: border-box; }
+  html{ -webkit-text-size-adjust: 100%; }
+  body{
+    margin: 0;
+    background: var(--bg);
+    background-image:
+      radial-gradient(1100px 480px at 12% -10%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 60%),
+      radial-gradient(900px 420px at 100% 0%, color-mix(in oklab, var(--premium) 10%, transparent), transparent 55%);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono{ font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+  a{ color: var(--accent); }
+
+  .shell{ max-width: 1180px; margin: 0 auto; padding: 40px 24px 72px; }
+
+  /* ---------- Header ---------- */
+  header.top{ margin-bottom: 30px; }
+  .eyebrow{
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600;
+    background: var(--accent-soft);
+    padding: 5px 12px; border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  .eyebrow::before{ content:""; width:6px; height:6px; border-radius:50%; background: var(--accent); }
+  h1{
+    font-family: "Fraunces", Georgia, "Times New Roman", serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-size: clamp(32px, 4.4vw, 50px);
+    line-height: 1.06;
+    letter-spacing: -0.01em;
+    margin: 0 0 12px;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+  .subtitle{
+    font-size: 16px;
+    color: var(--ink-2);
+    max-width: 62ch;
+    margin: 0 0 18px;
+  }
+  .credits{
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px; color: var(--ink-muted);
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  }
+  .credits strong{ color: var(--ink-2); font-weight: 600; }
+
+  /* ---------- Layout ---------- */
+  .layout{
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 880px){
+    .layout{ grid-template-columns: 1fr; }
+  }
+
+  .card{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 24px;
+  }
+
+  /* ---------- Controls ---------- */
+  .controls{ position: sticky; top: 20px; display: flex; flex-direction: column; gap: 22px; }
+  @media (max-width: 880px){ .controls{ position: static; } }
+
+  .card-title{
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--ink-muted); margin: 0 0 4px;
+  }
+
+  .field{ margin-bottom: 18px; }
+  .field:last-child{ margin-bottom: 0; }
+  .field-head{
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 8px; gap: 10px;
+  }
+  .field-head label{ font-weight: 600; font-size: 14px; color: var(--ink); }
+  .field-value{
+    font-family: "IBM Plex Mono", monospace; font-size: 14px; font-weight: 600;
+    color: var(--accent); white-space: nowrap;
+  }
+  .field-row{ display: flex; align-items: center; gap: 10px; }
+
+  input[type="range"]{
+    -webkit-appearance: none; appearance: none;
+    flex: 1; height: 6px; border-radius: 999px;
+    background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--fill, 50%), var(--surface-3) var(--fill, 50%), var(--surface-3) 100%);
+    outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance: none; appearance: none;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--surface);
+    border: 3px solid var(--accent);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+    cursor: pointer;
+    transition: transform var(--transition);
+  }
+  input[type="range"]::-webkit-slider-thumb:hover{ transform: scale(1.12); }
+  input[type="range"]::-moz-range-thumb{
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--surface); border: 3px solid var(--accent); cursor: pointer;
+  }
+  input[type="range"]::-moz-range-track{
+    height: 6px; border-radius: 999px; background: var(--surface-3);
+  }
+  input[type="range"]::-moz-range-progress{
+    height: 6px; border-radius: 999px; background: var(--accent);
+  }
+
+  input[type="number"]{
+    width: 108px; padding: 8px 10px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    background: var(--surface-2); color: var(--ink);
+    font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 600;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  input[type="number"]:focus, input[type="range"]:focus-visible, button:focus-visible{
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 30%, transparent);
+  }
+  .field-note{ font-size: 12px; color: var(--ink-muted); margin-top: 8px; line-height: 1.5; }
+
+  /* Attitude segmented control */
+  .attitude-group{ display: flex; gap: 8px; }
+  .attitude-btn{
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 10px 6px 9px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: var(--surface-2); color: var(--ink-2);
+    cursor: pointer; font-family: inherit; font-size: 11.5px; font-weight: 600;
+    transition: border-color var(--transition), background var(--transition), color var(--transition), transform var(--transition);
+  }
+  .attitude-btn svg{ width: 26px; height: 20px; stroke: currentColor; }
+  .attitude-btn:hover{ transform: translateY(-1px); }
+  .attitude-btn[data-active="true"][data-attitude="averse"]{ background: var(--good-soft); border-color: var(--good); color: var(--good); }
+  .attitude-btn[data-active="true"][data-attitude="neutral"]{ background: var(--neutral-soft); border-color: var(--border-strong); color: var(--ink); }
+  .attitude-btn[data-active="true"][data-attitude="seeking"]{ background: var(--critical-soft); border-color: var(--critical); color: var(--critical); }
+
+  .chip-row{ display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .chip{
+    padding: 7px 12px; border-radius: 999px; border: 1.5px solid var(--border);
+    background: var(--surface-2); color: var(--ink-2);
+    font-family: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer;
+    transition: all var(--transition);
+  }
+  .chip[data-active="true"]{ background: var(--accent); border-color: var(--accent); color: #fff; }
+  .formula-note{
+    margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-sm);
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--accent); text-align: center;
+  }
+
+  .param-group{ margin-top: 16px; overflow: hidden; }
+  .param-group.hidden{ display: none; }
+
+  /* ---------- Results / hero ---------- */
+  .content{ display: flex; flex-direction: column; gap: 20px; }
+
+  /* Hero tint follows the risk attitude: green averse, amber neutral, red seeking.
+     Stops are kept dark enough that white body text clears 5.9:1 on either end. */
+  .hero-card{
+    --hero-1: var(--premium); --hero-2: var(--accent-2);
+    background: linear-gradient(135deg, var(--hero-1) 0%, var(--hero-2) 100%);
+    transition: background 240ms ease;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 24px 30px 22px;
+    color: #fdfdff;
+    display: flex; flex-direction: column; gap: 16px;
+    position: relative; overflow: hidden;
+  }
+  .hero-card[data-attitude="averse"]{  --hero-1: #0b5f3e; --hero-2: #0f7247; }
+  .hero-card[data-attitude="neutral"]{ --hero-1: #6b4504; --hero-2: #8f5f05; }
+  .hero-card[data-attitude="seeking"]{ --hero-1: #8c1717; --hero-2: #b02b2b; }
+  @media (prefers-reduced-motion: reduce){ .hero-card{ transition: none; } }
+
+  .hero-top, .premium-row, .hero-foot{ position: relative; z-index: 1; }
+  .hero-top{ display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .hero-top .hero-label{ margin: 0; }
+
+  .premium-row{ display: flex; align-items: stretch; gap: 14px; flex-wrap: wrap; }
+  .premium-part{
+    flex: 1 1 190px; min-width: 170px;
+    padding: 12px 14px; border-radius: var(--radius-md);
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.07);
+  }
+  .premium-part.is-focus{
+    background: rgba(255,255,255,0.17);
+    border-color: rgba(255,255,255,0.42);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+  }
+  .premium-name{
+    margin: 0 0 6px; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.8);
+  }
+  .premium-value{
+    font-family: "IBM Plex Mono", monospace; font-weight: 700;
+    font-size: clamp(19px, 2vw, 27px); line-height: 1.05; letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .premium-formula{ margin: 6px 0 0; font-family: "IBM Plex Mono", monospace; font-size: 12px; color: rgba(255,255,255,0.72); }
+  .premium-note{ margin: 3px 0 0; font-size: 11.5px; color: rgba(255,255,255,0.62); line-height: 1.35; }
+  .premium-op{
+    align-self: center; font-family: "IBM Plex Mono", monospace;
+    font-size: 22px; font-weight: 700; color: rgba(255,255,255,0.65);
+  }
+  @media (max-width: 700px){ .premium-op{ display: none; } }
+  .hero-foot{ margin: 0; font-size: 12.5px; color: rgba(255,255,255,0.75); max-width: 78ch; }
+  .hero-card::after{
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(420px 220px at 90% -20%, rgba(255,255,255,0.25), transparent 60%);
+    pointer-events: none;
+  }
+  .hero-label{
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.78); margin: 0 0 8px;
+  }
+  .hero-value{
+    font-family: "IBM Plex Mono", monospace; font-weight: 700;
+    font-size: clamp(34px, 5vw, 54px); line-height: 1; letter-spacing: -0.01em;
+    word-break: break-word;
+  }
+  .hero-sub{ font-size: 13px; color: rgba(255,255,255,0.75); margin-top: 8px; }
+  .hero-badge{
+    display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+    font-size: 12.5px; color: rgba(255,255,255,0.85); text-align: right;
+    font-family: "IBM Plex Mono", monospace;
+  }
+
+  .stat-row{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 620px){ .stat-row{ grid-template-columns: 1fr; } }
+  .stat-tile{
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 16px 18px; box-shadow: var(--shadow-sm);
+  }
+  .stat-head{ display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+  .stat-dot{ width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .stat-label{ font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); }
+  .stat-value{ font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 21px; color: var(--ink); word-break: break-word; }
+  .stat-caption{ font-size: 11.5px; color: var(--ink-muted); margin-top: 4px; }
+
+  /* ---------- Chart ---------- */
+  .chart-card{ padding: 24px 24px 18px; }
+  .chart-head{ display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+  .chart-head h2{
+    font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 19px; margin: 0; color: var(--ink);
+  }
+  .chart-head p{ margin: 0; font-size: 12.5px; color: var(--ink-muted); }
+  .chart-wrap{ position: relative; width: 100%; margin-top: 10px; }
+  canvas#utility-chart{ display: block; width: 100%; height: 380px; border-radius: var(--radius-sm); }
+
+  .legend{ display: flex; flex-wrap: wrap; gap: 14px 20px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .legend-item{ display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); }
+  .legend-swatch{ width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+  .legend-swatch.line{ height: 2px; border-radius: 1px; }
+  .legend-swatch.dashed{ height: 0; border-top: 2px dashed currentColor; width: 12px; background: none; }
+
+  .warning-banner{
+    display: none; align-items: center; gap: 10px;
+    background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text);
+    border-radius: var(--radius-sm); padding: 11px 14px; font-size: 13px; font-weight: 500; margin-top: 14px;
+  }
+  .warning-banner.show{ display: flex; }
+
+  footer.foot{ margin-top: 34px; text-align: center; font-size: 12px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <header class="top">
+    <span class="eyebrow">Expected utility theory</span>
+    <h1>Risk Premium Lab</h1>
+    <p class="subtitle">See how risk appetite turns a gamble into a price. Set a wealth, a loss, and a chance of it happening — then compare utility functions to watch the certainty‑equivalent premium move.</p>
+    <div class="credits">
+      <span><strong>Developed by</strong> Sandip Joardar &middot; ISB PGP Pro Co'27</span>
+      <span><strong>Acknowledgments:-</strong></span>
+      <span>1. Prof. Vasudha Jain &middot; ISB &amp; IIT‑K</span>
+      <span>2. Prof. Achal Bassamboo &middot; Charles E. Morrison Professor, Kellogg School of Management, Northwestern University</span>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- ============ CONTROLS ============ -->
+    <div class="card controls">
+
+      <div>
+        <p class="card-title">Scenario</p>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="wealth">Initial wealth (W)</label>
+            <span class="field-value mono" id="wealth-display">₹0</span>
+          </div>
+          <div class="field-row">
+            <input type="range" id="wealth-range" min="1000000" max="50000000" step="100000" value="10000000">
+          </div>
+          <div class="field-row" style="margin-top:8px;">
+            <input type="number" id="wealth" value="10000000" style="width:100%;">
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="loss">Expense if illness strikes (L)</label>
+            <span class="field-value mono" id="loss-display">₹0</span>
+          </div>
+          <div class="field-row">
+            <input type="range" id="loss-range" min="0" max="20000000" step="50000" value="2000000">
+          </div>
+          <div class="field-row" style="margin-top:8px;">
+            <input type="number" id="loss" value="2000000" style="width:100%;">
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="prob">Probability of falling sick (p)</label>
+            <span class="field-value mono" id="prob-display">0%</span>
+          </div>
+          <div class="field-row">
+            <input type="range" id="prob-range" min="0" max="100" step="1" value="10">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="card-title">Risk attitude</p>
+        <div class="attitude-group" id="attitude-group">
+          <button type="button" class="attitude-btn" data-attitude="averse">
+            <svg viewBox="0 0 24 22" fill="none" stroke-width="2" stroke-linecap="round"><path d="M2,20 C6,4 15,2 22,2"/></svg>
+            Averse
+          </button>
+          <button type="button" class="attitude-btn" data-attitude="neutral">
+            <svg viewBox="0 0 24 22" fill="none" stroke-width="2" stroke-linecap="round"><path d="M2,20 L22,2"/></svg>
+            Neutral
+          </button>
+          <button type="button" class="attitude-btn" data-attitude="seeking">
+            <svg viewBox="0 0 24 22" fill="none" stroke-width="2" stroke-linecap="round"><path d="M2,20 C9,20 18,18 22,2"/></svg>
+            Seeking
+          </button>
+        </div>
+
+        <div class="chip-row" id="function-chips"></div>
+        <div class="formula-note" id="formula-note">U(w) = √w</div>
+
+        <div class="param-group hidden" id="group-a">
+          <div class="field-head">
+            <label for="param-a">Parameter a</label>
+            <span class="field-value mono" id="param-a-display">1</span>
+          </div>
+          <input type="number" id="param-a" value="1" step="any" style="width:100%;">
+          <div class="field-note" id="note-a">Modifier for the utility formula. Tip: for exponential forms, use a very small decimal (e.g. 0.0000001) to avoid overflow at large wealth.</div>
+        </div>
+
+        <div class="param-group hidden" id="group-b">
+          <div class="field-head">
+            <label for="param-b">Parameter b</label>
+            <span class="field-value mono" id="param-b-display">0</span>
+          </div>
+          <input type="number" id="param-b" value="0" step="any" style="width:100%;">
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ============ CONTENT ============ -->
+    <div class="content">
+
+      <div class="hero-card" id="hero-card" data-attitude="averse">
+        <div class="hero-top">
+          <p class="hero-label">What the customer pays — decomposed</p>
+          <div class="hero-badge">
+            <span id="attitude-readout">Risk averse</span>
+            <span id="function-readout">Square root utility</span>
+          </div>
+        </div>
+
+        <div class="premium-row">
+          <div class="premium-part">
+            <p class="premium-name">Fair premium</p>
+            <div class="premium-value mono" id="out-fair">₹0.00</div>
+            <p class="premium-formula">p · L = W − EV</p>
+            <p class="premium-note">The actuarially fair price of the risk</p>
+          </div>
+          <span class="premium-op">+</span>
+          <div class="premium-part is-focus">
+            <p class="premium-name">Risk premium</p>
+            <div class="premium-value mono" id="out-risk">₹0.00</div>
+            <p class="premium-formula">EV − CE</p>
+            <p class="premium-note" id="risk-note">Paid purely to shed the uncertainty</p>
+          </div>
+          <span class="premium-op">=</span>
+          <div class="premium-part">
+            <p class="premium-name">Maximum premium</p>
+            <div class="premium-value mono" id="out-p">₹0.00</div>
+            <p class="premium-formula">W − CE</p>
+            <p class="premium-note">Most the customer will ever pay for full cover</p>
+          </div>
+        </div>
+
+        <p class="hero-foot">Only the middle number is the <strong>risk premium</strong>. The gap between the fair premium and the maximum is the insurer's room to load: charge anywhere inside it and both sides are better off. A risk‑neutral customer has a zero risk premium; a risk‑seeking one has a negative risk premium and must be paid to give up the gamble.</p>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-tile">
+          <div class="stat-head"><span class="stat-dot" style="background:var(--ev);"></span><span class="stat-label">Expected value</span></div>
+          <div class="stat-value mono" id="out-ev">₹0.00</div>
+          <div class="stat-caption">Objective wealth without insurance</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-head"><span class="stat-dot" style="background:var(--ev);"></span><span class="stat-label">Expected utility</span></div>
+          <div class="stat-value mono" id="out-eu">0.00</div>
+          <div class="stat-caption">p·U(sick) + (1−p)·U(healthy)</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-head"><span class="stat-dot" style="background:var(--ce);"></span><span class="stat-label">Certainty equivalent</span></div>
+          <div class="stat-value mono" id="out-ce">₹0.00</div>
+          <div class="stat-caption">Sure wealth worth the same as the gamble</div>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="chart-head">
+          <h2>Utility curve &amp; premium geometry</h2>
+          <p>U(w) plotted over wealth, with the certainty‑equivalent construction</p>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="utility-chart"></canvas>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-swatch line" style="background:var(--accent);"></span>Utility curve U(w)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--good);"></span>Healthy outcome</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--critical);"></span>Sick outcome</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--ev);"></span>E[U] at EV</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--ce);"></span>Certainty equivalent</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--premium);"></span>Risk premium (CE → EV)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--ev);"></span>Fair premium (EV → W)</span>
+        </div>
+        <div class="warning-banner" id="warning-msg">Calculation resulted in Infinity or NaN — adjust parameters (wealth after loss must usually stay positive, and exponential terms can overflow).</div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="foot">Utility Theory &middot; premium pricing from risk appetite and certainty equivalence</footer>
+</div>
+
+<script>
+
+(function(){
+  "use strict";
+
+  const currencyFormatter = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const rupeeWhole = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+
+  const FUNCS = {
+    sqrt:    { label: 'Square root',            formula: 'U(w) = √w',        attitude: 'averse',  needsA:false, needsB:false },
+    ln:      { label: 'Natural log',             formula: 'U(w) = ln(w)',     attitude: 'averse',  needsA:false, needsB:false },
+    neg_exp: { label: 'Negative exponential',    formula: 'U(w) = −e^(−aw)',  attitude: 'averse',  needsA:true,  needsB:false, aDefault:'0.0000001' },
+    aw:      { label: 'Linear',                  formula: 'U(w) = a·w',      attitude: 'neutral', needsA:true,  needsB:false, aDefault:'1' },
+    aw_b:    { label: 'Linear with intercept',   formula: 'U(w) = a·w + b',  attitude: 'neutral', needsA:true,  needsB:true,  aDefault:'1' },
+    square:  { label: 'Square',                  formula: 'U(w) = w²',       attitude: 'seeking', needsA:false, needsB:false },
+    cube:    { label: 'Cube',                     formula: 'U(w) = w³',       attitude: 'seeking', needsA:false, needsB:false },
+    pos_exp: { label: 'Positive exponential',    formula: 'U(w) = e^(aw)',   attitude: 'seeking', needsA:true,  needsB:false, aDefault:'0.0000001' }
+  };
+  const ATTITUDES = [
+    { key:'averse',  label:'Risk averse'  },
+    { key:'neutral', label:'Risk neutral' },
+    { key:'seeking', label:'Risk seeking' }
+  ];
+
+  let state = { attitude: 'averse', func: 'sqrt' };
+
+  const el = (id) => document.getElementById(id);
+  const attitudeGroup = el('attitude-group');
+  const chipRow = el('function-chips');
+  const formulaNote = el('formula-note');
+  const groupA = el('group-a'), groupB = el('group-b');
+  const inputA = el('param-a'), inputB = el('param-b');
+  const noteA = el('note-a');
+  const warningMsg = el('warning-msg');
+
+  // ---------- slider <-> number sync ----------
+  function syncPair(rangeId, numberId, displayId, formatFn, onChange){
+    const range = el(rangeId), number = el(numberId);
+    const display = displayId ? el(displayId) : null;
+    function fromRange(){
+      number.value = range.value;
+      updateFill(range);
+      if(display) display.textContent = formatFn(parseFloat(range.value) || 0);
+      onChange();
+    }
+    function fromNumber(){
+      const v = parseFloat(number.value) || 0;
+      const min = parseFloat(range.min), max = parseFloat(range.max);
+      range.value = Math.min(max, Math.max(min, v));
+      updateFill(range);
+      if(display) display.textContent = formatFn(v);
+      onChange();
+    }
+    range.addEventListener('input', fromRange);
+    number.addEventListener('input', fromNumber);
+    updateFill(range);
+    if(display) display.textContent = formatFn(parseFloat(number.value) || 0);
+    return { range, number };
+  }
+  function updateFill(range){
+    const min = parseFloat(range.min), max = parseFloat(range.max), v = parseFloat(range.value);
+    const pct = max > min ? ((v - min) / (max - min)) * 100 : 0;
+    range.style.setProperty('--fill', pct + '%');
+  }
+
+  syncPair('wealth-range', 'wealth', 'wealth-display', (v) => currencyFormatter.format(v), calculate);
+
+  syncPair('loss-range', 'loss', 'loss-display', (v) => currencyFormatter.format(v), calculate);
+
+  // probability: range is 0-100 (percent), no paired number input
+  const probRange = el('prob-range'), probDisplay = el('prob-display');
+  probRange.addEventListener('input', () => {
+    probDisplay.textContent = probRange.value + '%';
+    updateFill(probRange);
+    calculate();
+  });
+  updateFill(probRange);
+  probDisplay.textContent = probRange.value + '%';
+
+  function paramADisplay(){ el('param-a-display').textContent = inputA.value; }
+  function paramBDisplay(){ el('param-b-display').textContent = inputB.value; }
+  inputA.addEventListener('input', () => { paramADisplay(); calculate(); });
+  inputB.addEventListener('input', () => { paramBDisplay(); calculate(); });
+  paramADisplay(); paramBDisplay();
+
+  // ---------- attitude / function selection ----------
+  function renderAttitudeButtons(){
+    [...attitudeGroup.children].forEach(btn => {
+      btn.dataset.active = (btn.dataset.attitude === state.attitude) ? 'true' : 'false';
+    });
+    el('attitude-readout').textContent = ATTITUDES.find(a => a.key === state.attitude).label;
+    el('hero-card').dataset.attitude = state.attitude;   // green / amber / red tint
+  }
+
+  function renderChips(){
+    chipRow.innerHTML = '';
+    Object.keys(FUNCS).filter(k => FUNCS[k].attitude === state.attitude).forEach(key => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.textContent = FUNCS[key].label;
+      btn.dataset.func = key;
+      btn.dataset.active = (key === state.func) ? 'true' : 'false';
+      btn.addEventListener('click', () => selectFunc(key));
+      chipRow.appendChild(btn);
+    });
+  }
+
+  function selectAttitude(attitude){
+    state.attitude = attitude;
+    const firstFunc = Object.keys(FUNCS).find(k => FUNCS[k].attitude === attitude);
+    state.func = firstFunc;
+    renderAttitudeButtons();
+    renderChips();
+    applyParamDefaults();
+    updateParamVisibility();
+    calculate();
+  }
+
+  function selectFunc(key){
+    state.func = key;
+    [...chipRow.children].forEach(c => c.dataset.active = (c.dataset.func === key) ? 'true' : 'false');
+    applyParamDefaults();
+    updateParamVisibility();
+    formulaNote.textContent = FUNCS[key].formula;
+    el('function-readout').textContent = FUNCS[key].label + ' utility';
+    calculate();
+  }
+
+  function applyParamDefaults(){
+    const meta = FUNCS[state.func];
+    if(meta.needsA && meta.aDefault){
+      const exponential = state.func === 'neg_exp' || state.func === 'pos_exp';
+      const linear = state.func === 'aw' || state.func === 'aw_b';
+      if(exponential && (inputA.value === '1' || inputA.value === '')) inputA.value = meta.aDefault;
+      if(linear && parseFloat(inputA.value) < 0.001) inputA.value = meta.aDefault;
+      paramADisplay();
+    }
+  }
+
+  function updateParamVisibility(){
+    const meta = FUNCS[state.func];
+    groupA.classList.toggle('hidden', !meta.needsA);
+    groupB.classList.toggle('hidden', !meta.needsB);
+    noteA.style.display = (state.func === 'neg_exp' || state.func === 'pos_exp') ? 'block' : 'none';
+    formulaNote.textContent = meta.formula;
+    el('function-readout').textContent = meta.label + ' utility';
+  }
+
+  attitudeGroup.addEventListener('click', (e) => {
+    const btn = e.target.closest('.attitude-btn');
+    if(btn) selectAttitude(btn.dataset.attitude);
+  });
+
+  // ---------- math ----------
+  function U(w, func, a, b){
+    switch(func){
+      case 'sqrt':    return Math.sqrt(w);
+      case 'ln':      return Math.log(w);
+      case 'neg_exp': return -Math.exp(-a * w);
+      case 'aw':      return a * w;
+      case 'aw_b':    return a * w + b;
+      case 'square':  return w * w;
+      case 'cube':    return w * w * w;
+      case 'pos_exp': return Math.exp(a * w);
+      default: return NaN;
+    }
+  }
+
+  function calculate(){
+    const W = parseFloat(el('wealth').value) || 0;
+    const L = parseFloat(el('loss').value) || 0;
+    let p = (parseFloat(probRange.value) || 0) / 100;
+    const a = parseFloat(inputA.value) || 0;
+    const b = parseFloat(inputB.value) || 0;
+    const func = state.func;
+
+    if(p < 0) p = 0;
+    if(p > 1) p = 1;
+
+    const Wsick = W - L;
+    const Whealthy = W;
+    const EV = (p * Wsick) + ((1 - p) * Whealthy);
+
+    let EU, CE;
+    switch(func){
+      case 'sqrt':    EU = p * Math.sqrt(Wsick) + (1 - p) * Math.sqrt(Whealthy); CE = Math.pow(EU, 2); break;
+      case 'ln':      EU = p * Math.log(Wsick) + (1 - p) * Math.log(Whealthy); CE = Math.exp(EU); break;
+      case 'neg_exp': {
+        const rawSum = p * Math.exp(-a * Wsick) + (1 - p) * Math.exp(-a * Whealthy);
+        EU = -rawSum; // true CARA utility U(w) = -e^(-aw): concave & increasing
+        CE = -Math.log(rawSum) / a;
+        break;
+      }
+      case 'aw':      EU = p * (a * Wsick) + (1 - p) * (a * Whealthy); CE = EU / a; break;
+      case 'aw_b':    EU = p * (a * Wsick + b) + (1 - p) * (a * Whealthy + b); CE = (EU - b) / a; break;
+      case 'square':  EU = p * Math.pow(Wsick, 2) + (1 - p) * Math.pow(Whealthy, 2); CE = Math.sqrt(EU); break;
+      case 'cube':    EU = p * Math.pow(Wsick, 3) + (1 - p) * Math.pow(Whealthy, 3); CE = Math.cbrt(EU); break;
+      case 'pos_exp': EU = p * Math.exp(a * Wsick) + (1 - p) * Math.exp(a * Whealthy); CE = Math.log(EU) / a; break;
+    }
+    // Three distinct prices, all in wealth units:
+    //   fair = p·L = W − EV      the actuarially fair cost of the risk
+    //   risk = EV − CE           the true RISK premium: paid only to shed uncertainty
+    //   P    = W − CE            the MAXIMUM premium = fair + risk
+    const fair = p * L;
+    const risk = EV - CE;
+    const P = W - CE;
+
+    const valid = isFinite(EU) && isFinite(CE) && !isNaN(P) && isFinite(EV) && isFinite(risk);
+
+    if(!valid){
+      el('out-ev').textContent = 'Error';
+      el('out-eu').textContent = 'Error';
+      el('out-ce').textContent = 'Error';
+      el('out-fair').textContent = 'Error';
+      el('out-risk').textContent = 'Error';
+      el('out-p').textContent = 'Error';
+      warningMsg.classList.add('show');
+    } else {
+      el('out-ev').textContent = currencyFormatter.format(EV);
+      el('out-eu').textContent = EU.toExponential(4);
+      el('out-ce').textContent = currencyFormatter.format(CE);
+      el('out-fair').textContent = rupeeWhole.format(fair);
+      el('out-risk').textContent = rupeeWhole.format(risk);
+      el('risk-note').textContent = Math.abs(risk) < 0.5
+        ? 'Zero — this customer is indifferent to the gamble'
+        : (risk > 0 ? 'Paid purely to shed the uncertainty'
+                    : 'Negative — must be paid to give up the gamble');
+      el('out-p').textContent = rupeeWhole.format(P);
+      warningMsg.classList.remove('show');
+    }
+
+    drawChart({ W, L, p, a, b, func, Wsick, Whealthy, EV, EU, CE, fair, risk, P, valid });
+  }
+
+  // ---------- chart ----------
+  const canvas = el('utility-chart');
+  const ctx = canvas.getContext('2d');
+  let lastState = null;
+
+  function cssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function niceNum(range, round){
+    if(range === 0 || !isFinite(range)) return 1;
+    const exp = Math.floor(Math.log10(range));
+    const frac = range / Math.pow(10, exp);
+    let niceFrac;
+    if(round){
+      if(frac < 1.5) niceFrac = 1; else if(frac < 3) niceFrac = 2; else if(frac < 7) niceFrac = 5; else niceFrac = 10;
+    } else {
+      if(frac <= 1) niceFrac = 1; else if(frac <= 2) niceFrac = 2; else if(frac <= 5) niceFrac = 5; else niceFrac = 10;
+    }
+    return niceFrac * Math.pow(10, exp);
+  }
+  function niceTicks(min, max, count){
+    if(min === max){ min -= 1; max += 1; }
+    const range = niceNum(max - min, false);
+    const step = niceNum(range / (count - 1), true) || 1;
+    const niceMin = Math.floor(min / step) * step;
+    const niceMax = Math.ceil(max / step) * step;
+    const ticks = [];
+    for(let v = niceMin; v <= niceMax + step * 0.5; v += step) ticks.push(Math.round(v * 1e8) / 1e8);
+    return ticks;
+  }
+  // Indian short scale, spelled out properly: K / L / Cr (Intl's compact "T" for
+  // thousand reads as "trillion" to most people, so it is not used here).
+  function formatCompactINR(v){
+    if(!isFinite(v)) return '—';
+    const abs = Math.abs(v);
+    if(abs < 1) return '₹0';
+    const sign = v < 0 ? '−' : '';
+    const trim = (n) => (Math.round(n * 10) / 10).toString();
+    if(abs < 1e3)  return sign + '₹' + Math.round(abs);
+    if(abs < 1e5)  return sign + '₹' + trim(abs / 1e3) + 'K';
+    if(abs < 1e7)  return sign + '₹' + trim(abs / 1e5) + 'L';
+    return sign + '₹' + trim(abs / 1e7) + 'Cr';
+  }
+  function formatUtility(v){
+    if(!isFinite(v)) return '—';
+    const abs = Math.abs(v);
+    if(abs !== 0 && (abs < 0.001 || abs >= 1e6)) return v.toExponential(1);
+    return new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(v);
+  }
+
+  function drawChart(s){
+    lastState = s;
+    const wrap = canvas.parentElement;
+    const rect = wrap.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const heightCss = 380;
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.round(heightCss * dpr);
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = heightCss + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const colors = {
+      surface: cssVar('--chart-surface'),
+      grid: cssVar('--chart-grid'),
+      axis: cssVar('--chart-axis'),
+      ink: cssVar('--ink'),
+      ink2: cssVar('--ink-2'),
+      muted: cssVar('--ink-muted'),
+      accent: cssVar('--accent'),
+      good: cssVar('--good'),
+      critical: cssVar('--critical'),
+      ev: cssVar('--ev'),
+      ce: cssVar('--ce'),
+      premium: cssVar('--premium')
+    };
+
+    ctx.clearRect(0, 0, rect.width, heightCss);
+    ctx.fillStyle = colors.surface;
+    roundRect(ctx, 0, 0, rect.width, heightCss, 12);
+    ctx.fill();
+
+    const margins = { left: 66, right: 24, top: 22, bottom: 64 };
+    const plotW = Math.max(10, rect.width - margins.left - margins.right);
+    const plotH = Math.max(10, heightCss - margins.top - margins.bottom);
+
+    if(!s.valid){
+      ctx.fillStyle = colors.muted;
+      ctx.font = '600 14px "IBM Plex Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Result undefined for these parameters — adjust wealth, loss or a/b.', rect.width / 2, heightCss / 2);
+      return;
+    }
+
+    // ---- x domain: always anchored at the origin (w = 0) ----
+    const xsKnown = [s.Wsick, s.Whealthy, s.EV, s.CE].filter(isFinite);
+    let xMin = Math.min(0, ...xsKnown);
+    let xMax = Math.max(0, ...xsKnown);
+    const xSpan = (xMax - xMin) || Math.abs(xMax) || 1;
+    xMax += xSpan * 0.06;                       // headroom on the right only
+    if(xMin < 0) xMin -= xSpan * 0.06;          // pad left only if wealth can go negative
+
+    const N = 240;
+    const pts = [];
+    for(let i = 0; i <= N; i++){
+      const w = xMin + (xMax - xMin) * (i / N);
+      pts.push([w, U(w, s.func, s.a, s.b)]);
+    }
+    const yKnown = pts.map(p => p[1]).filter(isFinite).concat([s.EU].filter(isFinite));
+    if(yKnown.length < 2){
+      ctx.fillStyle = colors.muted;
+      ctx.font = '600 14px "IBM Plex Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Curve is undefined across this wealth range.', rect.width / 2, heightCss / 2);
+      return;
+    }
+    // ---- y domain: sit on the U = 0 line whenever the curve never goes below it ----
+    let yMin = Math.min(...yKnown), yMax = Math.max(...yKnown);
+    let yPad = (yMax - yMin) * 0.15 || Math.abs(yMax) * 0.15 || 1;
+    yMin = (yMin >= 0) ? 0 : yMin - yPad;
+    yMax += yPad;
+
+    const X = (w) => margins.left + ((w - xMin) / (xMax - xMin)) * plotW;
+    const Y = (u) => margins.top + plotH - ((u - yMin) / (yMax - yMin)) * plotH;
+
+    // gridlines + y ticks
+    const yTicks = niceTicks(yMin, yMax, 5).filter(t => t >= yMin && t <= yMax);
+    ctx.strokeStyle = colors.grid;
+    ctx.lineWidth = 1;
+    ctx.font = '500 11px "IBM Plex Mono", monospace';
+    ctx.fillStyle = colors.muted;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    yTicks.forEach(t => {
+      const y = Y(t);
+      ctx.beginPath();
+      ctx.moveTo(margins.left, y);
+      ctx.lineTo(margins.left + plotW, y);
+      ctx.stroke();
+      ctx.fillText(formatUtility(t), margins.left - 10, y);
+    });
+
+    // x axis ticks
+    const xTicks = niceTicks(xMin, xMax, 5).filter(t => t >= xMin && t <= xMax);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    xTicks.forEach(t => {
+      const x = X(t);
+      ctx.fillText(formatCompactINR(t), x, margins.top + plotH + 10);
+    });
+
+    // baseline axis
+    ctx.strokeStyle = colors.axis;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(margins.left, margins.top + plotH);
+    ctx.lineTo(margins.left + plotW, margins.top + plotH);
+    ctx.stroke();
+    // vertical axis at w = 0 (the origin)
+    if(xMin <= 0 && xMax >= 0){
+      ctx.beginPath();
+      ctx.moveTo(X(0), margins.top);
+      ctx.lineTo(X(0), margins.top + plotH);
+      ctx.stroke();
+    }
+
+    // chord (dashed) between sick & healthy outcomes
+    if(isFinite(s.Wsick) && isFinite(U(s.Wsick, s.func, s.a, s.b)) && isFinite(s.Whealthy)){
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = colors.muted;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(X(s.Wsick), Y(U(s.Wsick, s.func, s.a, s.b)));
+      ctx.lineTo(X(s.Whealthy), Y(U(s.Whealthy, s.func, s.a, s.b)));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // utility curve — draw contiguous finite runs, clipped to the plot area
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(margins.left, margins.top, plotW, plotH);
+    ctx.clip();
+    ctx.strokeStyle = colors.accent;
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    let drawing = false;
+    ctx.beginPath();
+    pts.forEach(([w, u]) => {
+      if(isFinite(u)){
+        const x = X(w), y = Y(u);
+        if(!drawing){ ctx.moveTo(x, y); drawing = true; } else { ctx.lineTo(x, y); }
+      } else { drawing = false; }
+    });
+    ctx.stroke();
+    ctx.restore();
+
+    // guide lines: EV vertical, CE vertical + horizontal to curve
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.4;
+
+    if(isFinite(s.EV) && isFinite(s.EU)){
+      ctx.strokeStyle = colors.ev;
+      ctx.beginPath();
+      ctx.moveTo(X(s.EV), Y(s.EU));
+      ctx.lineTo(X(s.EV), margins.top + plotH);
+      ctx.stroke();
+    }
+    if(isFinite(s.CE) && isFinite(s.EU)){
+      ctx.strokeStyle = colors.ce;
+      ctx.beginPath();
+      ctx.moveTo(X(s.CE), Y(s.EU));
+      ctx.lineTo(X(s.CE), margins.top + plotH);
+      ctx.stroke();
+      if(isFinite(s.EV)){
+        ctx.beginPath();
+        ctx.moveTo(X(s.EV), Y(s.EU));
+        ctx.lineTo(X(s.CE), Y(s.EU));
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // premium brackets along the axis: CE→EV is the risk premium, EV→W the fair premium
+    if(isFinite(s.CE) && isFinite(s.EV) && isFinite(s.Whealthy)){
+      const by = margins.top + plotH + 34;
+      const bracket = (w1, w2, color) => {
+        const x1 = Math.min(X(w1), X(w2)), x2 = Math.max(X(w1), X(w2));
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x1, by - 5); ctx.lineTo(x1, by); ctx.lineTo(x2, by); ctx.lineTo(x2, by - 5);
+        ctx.stroke();
+      };
+      bracket(s.CE, s.EV, colors.premium);          // risk premium
+      bracket(s.EV, s.Whealthy, colors.ev);         // fair premium
+
+      // one caption line — stays legible however narrow the brackets get
+      ctx.font = '700 11.5px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      const parts = [
+        { t: 'Risk ' + formatCompactINR(s.risk), c: colors.premium },
+        { t: '  +  ', c: colors.muted },
+        { t: 'Fair ' + formatCompactINR(s.fair), c: colors.ev },
+        { t: '  =  ', c: colors.muted },
+        { t: 'Max ' + formatCompactINR(s.P), c: colors.ink2 }
+      ];
+      const totalW = parts.reduce((sum, q) => sum + ctx.measureText(q.t).width, 0);
+      const mid = (X(Math.min(s.CE, s.Whealthy)) + X(Math.max(s.CE, s.Whealthy))) / 2;
+      let cx = Math.min(rect.width - 8 - totalW, Math.max(8, mid - totalW / 2));
+      parts.forEach(q => {
+        ctx.fillStyle = q.c;
+        ctx.fillText(q.t, cx, by + 4);
+        cx += ctx.measureText(q.t).width;
+      });
+    }
+
+    // markers — dots first, then labels stacked so nearby points stay readable
+    function dot(x, y, color){
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = colors.surface;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const uSick = U(s.Wsick, s.func, s.a, s.b);
+    const uHealthy = U(s.Whealthy, s.func, s.a, s.b);
+    const marks = [];
+    if(isFinite(uSick))                          marks.push({ x: X(s.Wsick),    y: Y(uSick),    color: colors.critical, label: 'Sick' });
+    if(isFinite(uHealthy))                       marks.push({ x: X(s.Whealthy), y: Y(uHealthy), color: colors.good,     label: 'Healthy' });
+    if(isFinite(s.EV) && isFinite(s.EU))         marks.push({ x: X(s.EV),       y: Y(s.EU),     color: colors.ev,       label: 'E[U]' });
+    if(isFinite(s.CE) && isFinite(s.EU))         marks.push({ x: X(s.CE),       y: Y(s.EU),     color: colors.ce,       label: 'CE' });
+
+    marks.forEach(m => dot(m.x, m.y, m.color));
+
+    ctx.save();
+    ctx.font = '600 11.5px "IBM Plex Sans", sans-serif';
+    ctx.textAlign = 'center';
+    const placed = [];
+    marks.slice().sort((a, b) => a.x - b.x).forEach(m => {
+      const halfW = ctx.measureText(m.label).width / 2 + 4;
+      const up = m.y > margins.top + plotH * 0.5;   // label above when the dot sits low
+      let step = 0, x = m.x, y;
+      // walk outward until this label clears the ones already drawn
+      for(;;){
+        y = m.y + (up ? -12 - step * 14 : 16 + step * 14);
+        const clash = placed.some(q => Math.abs(q.x - x) < (q.halfW + halfW) && Math.abs(q.y - y) < 13);
+        if(!clash || step > 4) break;
+        step++;
+      }
+      x = Math.min(margins.left + plotW - halfW, Math.max(margins.left + halfW, x));
+      y = Math.min(margins.top + plotH + 18, Math.max(margins.top + 10, y));
+      ctx.fillStyle = m.color;
+      ctx.textBaseline = up ? 'bottom' : 'top';
+      ctx.fillText(m.label, x, y);
+      placed.push({ x, y, halfW });
+    });
+    ctx.restore();
+  }
+
+  function roundRect(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if(lastState) drawChart(lastState); }, 80);
+  });
+
+  // ---------- init ----------
+  renderAttitudeButtons();
+  renderChips();
+  updateParamVisibility();
+  calculate();
+})();
+</script>
+
+</body>
+</html>
